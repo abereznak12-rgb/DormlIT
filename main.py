@@ -1,6 +1,8 @@
 
+
 import json
 from pathlib import Path
+from agent import find_answer
 
 
 def load_knowledge_base():
@@ -8,28 +10,6 @@ def load_knowledge_base():
 
     with open(file_path, "r", encoding="utf-8") as file:
         return json.load(file)
-
-
-def find_answer(message, knowledge_base):
-    message = message.lower()
-    best_answer = None
-    best_score = 0
-
-    for item in knowledge_base:
-        score = 0
-
-        for keyword in item["keywords"]:
-            if keyword.lower() in message:
-                score += 1
-
-        if score > best_score:
-            best_score = score
-            best_answer = item["answer"]
-
-    if best_score >= 2:
-        return best_answer
-
-    return "Я пока не знаю ответа на этот вопрос. Обратитесь к специалисту."
 
 
 def main():
