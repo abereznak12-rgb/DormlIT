@@ -1,8 +1,7 @@
 
-
 import json
 from pathlib import Path
-from agent import find_answer
+from agent import find_answer, classify_message
 
 
 def load_knowledge_base():
@@ -30,8 +29,24 @@ def main():
             print("DormIT: Введите сообщение.")
             continue
 
-        answer = find_answer(message, knowledge_base)
-        print("DormIT:", answer)
+        category = classify_message(message, knowledge_base)
+
+        print("Категория:", category)
+
+        if category == "Вопрос":
+            answer = find_answer(message, knowledge_base)
+            print("DormIT:", answer)
+
+        elif category == "Заявка":
+            print("DormIT: Ваше обращение определено как заявка.")
+            print("DormIT: Заявка пока не зарегистрирована.")
+
+        elif category == "Жалоба":
+            print("DormIT: Ваше обращение определено как жалоба.")
+            print("DormIT: Требуется передача специалисту.")
+
+        else:
+            print("DormIT: Я помогаю только с техническими вопросами общежития.")
 
 
 if __name__ == "__main__":
