@@ -90,3 +90,39 @@ def classify_message(message, knowledge_base):
         return best_answer
 
     return "Я пока не знаю ответа на этот вопрос. Обратитесь к специалисту."
+def check_escalation(message, category):
+    text = message.lower().strip()
+
+    danger_words = [
+        "искрит",
+        "искры",
+        "дым",
+        "гарь",
+        "запах гари",
+        "ударило током",
+        "оголенный провод",
+        "оголённый провод",
+        "короткое замыкание",
+        "плавится розетка"
+    ]
+
+    unresolved_words = [
+        "не помогло",
+        "не помогает",
+        "всё перепробовал",
+        "все перепробовал",
+        "проблема осталась",
+        "ничего не работает",
+        "нужен специалист"
+    ]
+
+    if any(word in text for word in danger_words):
+        return "Опасная ситуация с электричеством"
+
+    if category == "Жалоба":
+        return "Жалоба пользователя"
+
+    if any(word in text for word in unresolved_words):
+        return "Неисправность не устранена"
+
+    return None
