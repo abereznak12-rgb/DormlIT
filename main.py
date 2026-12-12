@@ -1,7 +1,8 @@
-
 import json
 from pathlib import Path
-from agent import find_answer, classify_message
+
+from agent import find_answer, classify_message, check_escalation
+from requests import create_request
 
 
 def load_knowledge_base():
@@ -30,20 +31,34 @@ def main():
             continue
 
         category = classify_message(message, knowledge_base)
+        reason = check_escalation(message, category)
 
         print("Категория:", category)
 
-        if category == "Вопрос":
+        if reason:
+            request_id = create_request(message, category, reason)
+
+            if reason == "Опасная ситуация с электричеством":
+                print("DormIT: Внимание! Возможна опасность.")
+                print("DormIT: Не трогайте неисправное оборудование.")
+                print("DormIT: Отойдите от опасного участка и сообщите дежурному.")
+
+            print("DormIT: Обращение передано специалисту.")
+            print("Номер обращения:", request_id)
+
+        elif category == "Вопрос":
             answer = find_answer(message, knowledge_base)
             print("DormIT:", answer)
 
         elif category == "Заявка":
-            print("DormIT: Ваше обращение определено как заявка.")
-            print("DormIT: Заявка пока не зарегистрирована.")
+            request_id = create_request(
+                message,
+                category,
+                "Стандартная техническая заявка"
+            )
 
-        elif category == "Жалоба":
-            print("DormIT: Ваше обращение определено как жалоба.")
-            print("DormIT: Требуется передача специалисту.")
+            print("DormIT: Заявка зарегистрирована.")
+            print("Номер заявки:", request_id)
 
         else:
             print("DormIT: Я помогаю только с техническими вопросами общежития.")
