@@ -36,7 +36,7 @@ def main():
 
         print("Категория:", category)
 
-                if reason:
+        if reason:
             request_id = create_request(message, category, reason)
 
             if reason == "Опасная ситуация с электричеством":
