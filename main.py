@@ -1,4 +1,4 @@
-from report import show_report
+from report import show_report, export_csv
 from logger import log_event
 import json
 from pathlib import Path
@@ -29,6 +29,9 @@ def main():
             break
         if message.lower() == "/report":
             show_report()
+            continue
+        if message.lower() == "/export":
+            export_csv()
             continue
 
         if not message:
