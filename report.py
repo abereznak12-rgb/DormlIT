@@ -1,3 +1,4 @@
+import csv
 import json
 from pathlib import Path
 from collections import Counter
@@ -28,3 +29,27 @@ def show_report():
     print("Неизвестные:", categories["Неизвестно"])
     print("Передано специалисту:", transferred)
     print("========================")
+def export_csv():
+    if not LOG_FILE.exists():
+        print("DormIT: Нет данных для экспорта.")
+        return
+
+    with open(LOG_FILE, "r", encoding="utf-8") as file:
+        events = json.load(file)
+
+    if not events:
+        print("DormIT: Журнал событий пуст.")
+        return
+
+    csv_file = Path(__file__).parent / "events.csv"
+
+    with open(csv_file, "w", newline="", encoding="utf-8-sig") as file:
+        writer = csv.DictWriter(
+            file,
+            fieldnames=["timestamp", "category", "action"]
+        )
+
+        writer.writeheader()
+        writer.writerows(events)
+
+    print("DormIT: Журнал экспортирован в events.csv")
