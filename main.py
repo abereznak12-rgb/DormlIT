@@ -1,3 +1,4 @@
+from report import show_report
 from logger import log_event
 import json
 from pathlib import Path
@@ -26,6 +27,9 @@ def main():
         if message.lower() == "/exit":
             print("DormIT: До свидания!")
             break
+        if message.lower() == "/report":
+            show_report()
+            continue
 
         if not message:
             print("DormIT: Введите сообщение.")
