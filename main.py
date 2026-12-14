@@ -3,7 +3,7 @@ from logger import log_event
 import json
 from pathlib import Path
 
-from agent import find_answer, classify_message, check_escalation
+from agent import find_answer, classify_message, check_escalation, check_prohibited
 from requests import create_request
 
 
@@ -37,7 +37,12 @@ def main():
         if not message:
             print("DormIT: Введите сообщение.")
             continue
+        prohibited_answer = check_prohibited(message)
 
+        if prohibited_answer:
+            print("DormIT:", prohibited_answer)
+            log_event("Неизвестно", "Отказал")
+            continue
         category = classify_message(message, knowledge_base)
         reason = check_escalation(message, category)
 
