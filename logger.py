@@ -1,8 +1,16 @@
+import hashlib
 import json
-from pathlib import Path
 from datetime import datetime
+from pathlib import Path
 
 LOG_FILE = Path(__file__).parent / "events.json"
+GENESIS_HASH = "0" * 64
+
+
+def compute_hash(prev_hash: str, event_data: dict) -> str:
+    payload = json.dumps(event_data, ensure_ascii=False, sort_keys=True)
+    raw = f"{prev_hash}|{payload}".encode("utf-8")
+    return hashlib.sha256(raw).hexdigest()
 
 
 def log_event(category, action):
@@ -12,10 +20,19 @@ def log_event(category, action):
     else:
         events = []
 
-    event = {
-        "timestamp": datetime.now().isoformat(timespec="seconds"),
+    prev_hash = events[-1]["hash"] if events and "hash" in events[-1] else GENESIS_HASH
+
+    timestamp = datetime.now().isoformat(timespec="seconds")
+    event_core = {
+        "timestamp": timestamp,
         "category": category,
-        "action": action
+        "action": action,
+    }
+
+    event = {
+        **event_core,
+        "prev_hash": prev_hash,
+        "hash": compute_hash(prev_hash, event_core),
     }
 
     events.append(event)

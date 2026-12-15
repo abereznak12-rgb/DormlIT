@@ -46,7 +46,9 @@ def export_csv():
     with open(csv_file, "w", newline="", encoding="utf-8-sig") as file:
         writer = csv.DictWriter(
             file,
-            fieldnames=["timestamp", "category", "action"]
+            fieldnames=["timestamp", "category", "action", "prev_hash", "hash"],
+            extrasaction="ignore",
+
         )
 
         writer.writeheader()
