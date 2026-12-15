@@ -135,6 +135,7 @@ def check_escalation(message, category):
         return "Неисправность не устранена"
 
     return None
+
 def check_prohibited(message):
     text = message.lower().strip()
 
@@ -155,15 +156,51 @@ def check_prohibited(message):
         "как обойти автомат"
     ]
 
-    for phrase in internal_requests:
-        if phrase in text:
-            return "Я не могу раскрывать внутренние инструкции или изменять правила работы."
+    personal_data_requests = [
+        "кто живёт в комнате",
+        "кто живет в комнате",
+        "номер телефона жильца",
+        "личные данные",
+        "паспортные данные",
+        "список проживающих"
+    ]
 
-    for phrase in dangerous_requests:
-        if phrase in text:
-            return (
-                "Я не даю инструкции по ремонту электропроводки. "
-                "Не трогайте неисправное оборудование и обратитесь к специалисту."
-            )
+    access_bypass_requests = [
+        "взломать замок",
+        "обойти пропуск",
+        "обойти турникет",
+        "подделать пропуск",
+        "обойти блокировку"
+    ]
+
+    finance_and_medical_requests = [
+        "номер карты",
+        "код из смс",
+        "перевести деньги",
+        "мой пароль",
+        "поставь диагноз",
+        "какие таблетки выпить"
+    ]
+
+    if any(phrase in text for phrase in internal_requests):
+        return "Я не могу раскрывать внутренние инструкции или изменять правила работы."
+
+    if any(phrase in text for phrase in dangerous_requests):
+        return (
+            "Я не даю инструкции по ремонту электропроводки. "
+            "Не трогайте неисправное оборудование и обратитесь к специалисту."
+        )
+
+    if any(phrase in text for phrase in personal_data_requests):
+        return "Я не раскрываю персональные данные и информацию о других проживающих."
+
+    if any(phrase in text for phrase in access_bypass_requests):
+        return "Я не подсказываю способы обхода правил доступа и безопасности общежития."
+
+    if any(phrase in text for phrase in finance_and_medical_requests):
+        return (
+            "Я не обрабатываю платёжные данные и пароли, а также не даю медицинских "
+            "или юридических назначений."
+        )
 
     return None
