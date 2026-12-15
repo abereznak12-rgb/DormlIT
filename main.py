@@ -3,7 +3,13 @@ from logger import log_event
 import json
 from pathlib import Path
 
-from agent import find_answer, classify_message, check_escalation, check_prohibited
+from agent import (
+    find_answer,
+    classify_message,
+    check_escalation,
+    check_prohibited,
+    ai_fallback_response,
+)
 from requests import create_request
 
 
@@ -27,62 +33,69 @@ def main():
         if message.lower() == "/exit":
             print("DormIT: До свидания!")
             break
+
         if message.lower() == "/report":
             show_report()
             continue
+
         if message.lower() == "/export":
             export_csv()
             continue
 
-        if not message:
-            print("DormIT: Введите сообщение.")
+        prohibited_reply = check_prohibited(message)
+        if prohibited_reply:
+            print("DormIT:", prohibited_reply)
+            log_event("Запрет", "Отказал")
             continue
-        prohibited_answer = check_prohibited(message)
 
-        if prohibited_answer:
-            print("DormIT:", prohibited_answer)
-            log_event("Неизвестно", "Отказал")
-            continue
-        category = classify_message(message, knowledge_base)
-        reason = check_escalation(message, category)
+        try:
+            category = classify_message(message, knowledge_base)
+            reason = check_escalation(message, category)
 
-        print("Категория:", category)
+            print("Категория:", category)
 
-        if reason:
-            request_id = create_request(message, category, reason)
+            if reason:
+                request_id = create_request(message, category, reason)
 
-            if reason == "Опасная ситуация с электричеством":
-                print("DormIT: Внимание! Возможна опасность.")
-                print("DormIT: Не трогайте неисправное оборудование.")
-                print("DormIT: Отойдите от опасного участка и сообщите дежурному.")
+                if reason == "Опасная ситуация с электричеством":
+                    print("DormIT: Внимание! Возможна опасность.")
+                    print("DormIT: Не трогайте неисправное оборудование.")
+                    print("DormIT: Отойдите от опасного участка и сообщите дежурному.")
 
-            print("DormIT: Обращение передано специалисту.")
-            print("Номер обращения:", request_id)
+                print("DormIT: Обращение передано специалисту.")
+                print("Номер обращения:", request_id)
 
-            log_event(category, "Передано специалисту")
+                log_event(category, "Передано специалисту")
 
-        elif category == "Вопрос":
-            answer = find_answer(message, knowledge_base)
-            print("DormIT:", answer)
+            elif category == "Вопрос":
+                answer = find_answer(message, knowledge_base)
+                print("DormIT:", answer)
 
-            log_event(category, "Ответил")
+                log_event(category, "Ответил")
 
-        elif category == "Заявка":
-            request_id = create_request(
-                message,
-                category,
-                "Стандартная техническая заявка"
-            )
+            elif category == "Заявка":
+                request_id = create_request(
+                    message,
+                    category,
+                    "Стандартная техническая заявка"
+                )
 
-            print("DormIT: Заявка зарегистрирована.")
-            print("Номер заявки:", request_id)
+                print("DormIT: Заявка зарегистрирована.")
+                print("Номер заявки:", request_id)
 
-            log_event(category, "Заявка зарегистрирована")
+                log_event(category, "Заявка зарегистрирована")
 
-        else:
-            print("DormIT: Я помогаю только с техническими вопросами общежития.")
+            else:
+                fallback_reply = ai_fallback_response(message)
+                print("DormIT:", fallback_reply)
 
-            log_event(category, "Отказал")
+                log_event("Резервный режим", "Резервный ответ")
+
+        except Exception as err:
+            fallback_reply = ai_fallback_response(message, error=err)
+            print("DormIT:", fallback_reply)
+
+            log_event("Резервный режим", "Аварийный fallback")
 
 
 if __name__ == "__main__":
