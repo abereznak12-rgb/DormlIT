@@ -25,6 +25,7 @@ def main():
 
     print("Добро пожаловать в DormIT!")
     print("Я бот IT-поддержки общежития.")
+    print("Готов вам помочь!")
     print("Введите /exit для выхода.")
 
     while True:
