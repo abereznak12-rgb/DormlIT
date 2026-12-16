@@ -62,7 +62,8 @@ def classify_message(message, knowledge_base):
         "оголенный провод",
         "ударило током",
         "короткое замыкание",
-        "плавится розетка"
+        "плавится розетка",
+        "нужна помощь мастера"
     ]
 
     for word in complaint_words:
