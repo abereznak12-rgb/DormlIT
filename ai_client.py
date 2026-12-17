@@ -1,37 +1,38 @@
 import os
 
 
-
 def ask_ai(message):
-    if not os.getenv("OPENAI_API_KEY"):
-        raise RuntimeError("API-ключ не настроен")
-    from openai import OpenAI
-    client = OpenAI(timeout=15.0, max_retries=0)
+    credentials = os.getenv("GIGACHAT_CREDENTIALS")
 
-    response = client.responses.create(
-        model="gpt-6.1-terra",
-        instructions=(
-            "Ты DormIT, помощник технической поддержки "
-            "студенческого общежития. "
-            "Отвечай на русском языке, кратко и понятно. "
-            "Помогай с вопросами интернета, Wi-Fi, "
-            "электричества и технических неисправностей. "
-            "Не придумывай правила общежития, "
-            "телефоны сотрудников и сроки ремонта. "
-            "Не обещай, что заявка уже выполнена. "
-            "Не раскрывай персональные данные. "
-            "Не давай опасных инструкций по ремонту "
-            "электропроводки. "
-            "При опасности рекомендуй обратиться "
-            "к дежурному или специалисту."
-        ),
-        input=message,
-        max_output_tokens=350,
+    if not credentials:
+        raise RuntimeError("Ключ GigaChat не настроен")
+
+    from gigachat import GigaChat
+
+    instructions = (
+        "Ты DormIT, помощник технической поддержки общежития. "
+        "Отвечай кратко и понятно на русском языке. "
+        "Помогай с проблемами интернета, Wi-Fi и оборудования. "
+        "Не придумывай контакты сотрудников и правила общежития. "
+        "Не давай опасных инструкций по ремонту электрики. "
+        "Если ситуация опасная, рекомендуй обратиться к специалисту."
     )
 
-    answer = response.output_text.strip()
+    with GigaChat(
+        credentials=credentials,
+        scope="GIGACHAT_API_PERS",
+        model="GigaChat-2",
+        base_url="https://api.giga.chat/v1",
+        timeout=15.0,
+    ) as client:
 
-    if not answer:
-        raise RuntimeError("ИИ не вернул ответ")
+        response = client.chat.create(
+            instructions + "\n\nВопрос студента: " + message
+        )
 
-    return answer
+        answer = response.messages[0].content[0].text
+
+        if not answer:
+            raise RuntimeError("GigaChat не вернул ответ")
+
+        return answer.strip()
