@@ -1,3 +1,4 @@
+from ai_client import ask_ai
 from report import show_report, export_csv
 from logger import log_event
 import json
@@ -87,10 +88,17 @@ def main():
                 log_event(category, "Заявка зарегистрирована")
 
             else:
-                fallback_reply = ai_fallback_response(message)
-                print("DormIT:", fallback_reply)
+                try:
+                    ai_answer = ask_ai(message)
 
-                log_event("Резервный режим", "Резервный ответ")
+                    print("DormIT (ИИ):", ai_answer)
+                    log_event("ИИ", "Ответ нейросети")
+
+                except Exception:
+                    fallback_reply = ai_fallback_response(message)
+
+                    print("DormIT:", fallback_reply)
+                    log_event("Резервный режим", "Резервный ответ")
 
         except Exception as err:
             fallback_reply = ai_fallback_response(message, error=err)
