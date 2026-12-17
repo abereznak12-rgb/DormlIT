@@ -1,4 +1,14 @@
 import os
+from pathlib import Path
+from dotenv import load_dotenv
+
+BASE_DIR = Path(__file__).resolve().parent
+load_dotenv(BASE_DIR / ".env")
+
+cert_path = BASE_DIR / "russian_trusted_root_ca_pem.crt"
+
+if cert_path.exists():
+    os.environ["GIGACHAT_CA_BUNDLE_FILE"] = str(cert_path)
 
 
 def ask_ai(message):
