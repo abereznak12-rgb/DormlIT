@@ -1,11 +1,11 @@
 import os
-from openai import OpenAI
+
 
 
 def ask_ai(message):
     if not os.getenv("OPENAI_API_KEY"):
         raise RuntimeError("API-ключ не настроен")
-
+    from openai import OpenAI
     client = OpenAI(timeout=15.0, max_retries=0)
 
     response = client.responses.create(
